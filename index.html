@@ -224,13 +224,12 @@
 
         <section class="mode-panel" id="mode-members" data-section-panel="members" role="tabpanel" hidden>
           <div class="panel-heading"><div><span class="eyebrow">Сообщество</span><h1>Участники</h1></div></div>
-          <p class="panel-copy">Список учеников, которые открыли свой профиль. Виден только выбранный ник и учебная статистика.</p>
+          <p class="panel-copy">Все участники, которые присоединились к сообществу.</p>
           <p id="members-status" class="panel-copy" role="status"></p>
           <form id="members-login" class="members-form">
             <label>Ник для списка<input id="members-name" maxlength="24" autocomplete="nickname" placeholder="Например, Конь"></label>
-            <label>Почта<input id="members-email" type="email" autocomplete="email" required></label>
-            <label>Пароль<input id="members-password" type="password" minlength="8" autocomplete="current-password" required></label>
-            <div class="members-actions"><button class="primary-button" type="submit" value="login">Войти</button><button class="quiet-button" type="submit" value="register">Регистрация</button></div>
+            <div class="members-actions"><button class="primary-button" type="submit">Присоединиться</button></div>
+            <p class="panel-copy">Профиль сохранится в этом браузере. На другом устройстве восстановить его по одному нику нельзя.</p>
           </form>
           <form id="members-profile" class="members-form" hidden>
             <label>Ник для списка<input id="profile-name" maxlength="24" required></label>
