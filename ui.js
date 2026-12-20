@@ -292,6 +292,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     state.section = section;
     $('.play-layout').classList.toggle('members-only', section === 'members');
     $('.play-layout').classList.toggle('games-only', section === 'games');
+    $('.play-layout').classList.toggle('training-only', section === 'training');
+    $('.coach-card__header .eyebrow').textContent = section === 'training' ? 'Пояснение к позиции' : 'Тренер Лада';
     $$('.mode-tab').forEach((button) => {
       const active = button.dataset.section === section;
       button.classList.toggle('is-active', active);
@@ -304,6 +306,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   function showTrainingPane(pane) {
     state.trainingPane = pane;
     showSection('training');
+    $('.play-layout').classList.toggle('course-reader-open', false);
+    $('.play-layout').classList.remove('course-practice-open');
     $$('.training-tab').forEach((button) => {
       const active = button.dataset.trainingPane === pane;
       button.classList.toggle('is-active', active);
@@ -389,8 +393,37 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     }
     $('#side-detail').textContent = orientation === 'black' ? 'чёрные' : 'белые';
     showTrainingPane('courses');
-    showCoach(result.course.title, trainingMode === 'study' ? 'Смотри линию и её идеи. Для самостоятельной тренировки выбери «Повторить».' : 'Сыграй следующий ход на доске.');
+    $('#lesson-reader').hidden = trainingMode !== 'study' || !result.frames?.length;
+    if (trainingMode === 'study' && result.frames?.length) {
+      state.lessonFrames = result.frames;
+      state.lessonFrame = 0;
+      renderLessonFrame();
+      $('.play-layout').classList.add('course-reader-open');
+    } else $('.play-layout').classList.add('course-practice-open');
+    showCoach(result.course.title, trainingMode === 'study' ? 'Читай объяснение и нажимай «Следующий ход» в уроке.' : 'Сыграй следующий ход на доске.');
   }
+
+  function renderLessonFrame() {
+    const frame = window.TrainerCore?.showStudyFrame?.(state.lessonFrame);
+    if (!frame) return;
+    $('#lesson-step-count').textContent = `Шаг ${state.lessonFrame + 1} из ${state.lessonFrames.length}`;
+    $('#lesson-step-title').textContent = frame.title;
+    $('#lesson-step-explanation').textContent = frame.explanation;
+    $('#lesson-step-back').disabled = state.lessonFrame === 0;
+    $('#lesson-step-next').disabled = state.lessonFrame === state.lessonFrames.length - 1;
+    if (frame.from) showMoveArrow(frame.from + frame.to, ARROW_TYPE.info);
+  }
+  $('#lesson-step-back').addEventListener('click', () => {
+    if (state.lessonFrame > 0) { state.lessonFrame--; renderLessonFrame(); }
+  });
+  $('#lesson-step-next').addEventListener('click', () => {
+    if (state.lessonFrame + 1 < state.lessonFrames?.length) { state.lessonFrame++; renderLessonFrame(); }
+  });
+  $('#lesson-exit').addEventListener('click', () => {
+    $('#lesson-reader').hidden = true;
+    showTrainingPane('library');
+    setCoreMode('free');
+  });
 
   function setCoreMode(mode) {
     const result = window.TrainerCore?.setMode?.(mode);
@@ -775,6 +808,13 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     if (detail.prompt) showCoach(detail.title || 'Задача', detail.prompt);
     updateTurn();
     syncBoard(detail.fen, !detail.reset);
+    updateNavigation();
+  });
+  document.addEventListener('trainer:study-frame', (event) => {
+    const frame = event.detail;
+    state.lastMove = [frame.from, frame.to];
+    if (frame.san) addMove(frame.san);
+    syncBoard(frame.fen).then(() => showMoveArrow(frame.from + frame.to, ARROW_TYPE.info));
     updateNavigation();
   });
   syncBoard();

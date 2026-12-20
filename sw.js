@@ -1,5 +1,5 @@
 const PREFIX = 'chess-coach-web-' + new URL(self.registration.scope).pathname + '-';
-const CACHE = PREFIX + 'v4';
+const CACHE = PREFIX + 'v6';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -7,7 +7,7 @@ self.addEventListener('install', event => {
     if (!response.ok) throw new Error('Cannot load offline file list');
     const files = await response.json();
     const cache = await caches.open(CACHE);
-    await cache.addAll(files);
+    await cache.addAll(files.map(file => new Request(file, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });

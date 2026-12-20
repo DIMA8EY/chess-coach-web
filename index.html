@@ -162,7 +162,7 @@
 
         <section class="mode-panel" id="mode-gambit" data-section-panel="training" data-training-panel="courses tactics" role="tabpanel" hidden>
           <div id="opening-workspace">
-            <div class="panel-heading"><div><span class="eyebrow">Учебный курс</span><h1>Королевский гамбит</h1></div><span class="opening-code">C30–C39</span></div>
+            <div class="panel-heading"><div><span class="eyebrow">Учебный курс</span><h1>Изучение дебютов</h1></div></div>
             <p class="panel-copy">Начальная идея: <strong>1.e4 e5 2.f4</strong>. Ты жертвуешь пешку ради развития и атаки на f7.</p>
             <label class="stacked-control">Ответ чёрных
               <select id="gambit-line"><option value="random">Случайный из репертуара</option><option value="accepted">2…exf4 · принятый гамбит</option><option value="declined">2…Bc5 · отказанный гамбит</option><option value="falkbeer">2…d5 · контргамбит Фалькбеера</option></select>
@@ -177,6 +177,16 @@
               <select id="tennison-mode"><option value="study">Изучить — автоматический показ</option><option value="repeat">Повторить — с подсказками</option><option value="check">Проверка — без подсказок</option></select>
             </label>
             <button class="primary-button" id="start-tennison" type="button">Открыть выбранный курс</button>
+            <section id="lesson-reader" class="lesson-reader" hidden aria-label="Пошаговый урок">
+              <p class="eyebrow" id="lesson-step-count"></p>
+              <h2 id="lesson-step-title"></h2>
+              <p id="lesson-step-explanation"></p>
+              <div class="members-actions">
+                <button class="quiet-button" id="lesson-step-back" type="button">← Назад</button>
+                <button class="primary-button" id="lesson-step-next" type="button">Следующий ход →</button>
+                <button class="quiet-button" id="lesson-exit" type="button">К выбору курса</button>
+              </div>
+            </section>
             <div class="course-deviation" id="course-deviation" hidden>
               <strong>Вы сошли с изучаемой линии.</strong>
               <div><button class="quiet-button" id="course-return" type="button">Вернуться к линии</button><button class="quiet-button" id="course-explain" type="button">Объяснить отклонение</button><button class="quiet-button" id="course-engine" type="button">Продолжить против Stockfish</button></div>

@@ -110,6 +110,7 @@ let activeCourseNodeId = null;
 let courseTrainingMode = 'study';
 let courseDeviation = null;
 let courseResponse = null;
+let studyFrames = [];
 let redoStack = [];
 let moveSerial = 0;
 let reviewSession = null;
@@ -425,6 +426,34 @@ function runCourseStudy() {
   setTimeout(runCourseStudy, 850);
 }
 
+function buildStudyFrames(course, startId) {
+  const nodes = new Map(course.tree.nodes.map(node => [node.id, node]));
+  const first = nodes.get(startId);
+  const board = new Chess(first.fen);
+  const frames = [{ fen: board.fen(), title: 'Начальная позиция', explanation: course.summary || 'Посмотри на позицию и попробуй определить план.' }];
+  const seen = new Set();
+  let node = first;
+  while (node && !seen.has(node.id)) {
+    seen.add(node.id);
+    const number = board.moveNumber();
+    const color = board.turn() === 'w' ? 'Белые' : 'Чёрные';
+    const move = board.move(parseUci(node.move));
+    if (!move) break;
+    frames.push({ fen: board.fen(), from: move.from, to: move.to, san: move.san,
+      title: `${number}. ${color}: ${move.san}`, explanation: node.comment || node.hint || 'Оцени, что изменилось после хода.' });
+    const response = node.responses?.[0];
+    if (!response) break;
+    const replyNumber = board.moveNumber();
+    const replyColor = board.turn() === 'w' ? 'Белые' : 'Чёрные';
+    const reply = board.move(parseUci(response.uci));
+    if (!reply) break;
+    node = nodes.get(response.next);
+    frames.push({ fen: board.fen(), from: reply.from, to: reply.to, san: reply.san,
+      title: `${replyNumber}. ${replyColor}: ${reply.san}`, explanation: node?.hint ? `Ответ соперника. Следующая задача — ${node.hint.charAt(0).toLowerCase() + node.hint.slice(1)}` : 'Ответ соперника. Линия завершена.' });
+  }
+  return frames;
+}
+
 function loadLesson(index) {
   if (!gamePositions.length) return null;
   lessonIndex = (Number(index) + gamePositions.length) % gamePositions.length;
@@ -626,10 +655,19 @@ const TrainerCore = {
     const nodeId = startNodeId && course.tree.nodes.some((node) => node.id === startNodeId) ? startNodeId : course.tree.root;
     const startNode = course.tree.nodes.find((node) => node.id === nodeId);
     clearReview(); activeCourse = course; activeCourseNodeId = nodeId; courseTrainingMode = trainingMode; courseDeviation = null; courseResponse = null;
+    studyFrames = trainingMode === 'study' ? buildStudyFrames(course, nodeId) : [];
     mode = trainingMode === 'study' ? 'course-study' : 'course'; redoStack = []; game = new Chess(startNode.fen); currentLesson = null; lastContext = null;
     dispatchPosition(null, { reset: true, prompt: course.summary, title: course.title });
-    if (mode === 'course-study') setTimeout(runCourseStudy, 650);
-    return { fen: game.fen(), course, trainingMode, playerSide: course.studentSide };
+    return { fen: game.fen(), course, trainingMode, playerSide: course.studentSide, frames: studyFrames };
+  },
+
+  showStudyFrame(index) {
+    const frame = studyFrames[index];
+    if (mode !== 'course-study' || !frame) return null;
+    game = new Chess(frame.fen);
+    dispatchPosition(null, { reset: true });
+    if (frame.from) document.dispatchEvent(new CustomEvent('trainer:study-frame', { detail: frame }));
+    return frame;
   },
 
   returnToCourseLine() {
