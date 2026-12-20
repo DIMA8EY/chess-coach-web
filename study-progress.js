@@ -16,7 +16,9 @@ export function recordStudyOutcome(item, correct, now = new Date()) {
     ...previous, ...item, attempts: previous.attempts + 1, errors: previous.errors + (correct ? 0 : 1), streak, level,
     lastAttempt: new Date(now).toISOString(), nextReview: dueDate(correct ? intervals[Math.min(streak - 1, intervals.length - 1)] : 0, now)
   };
-  all[item.id] = entry; write(all); return entry;
+  all[item.id] = entry; write(all);
+  if (typeof document !== 'undefined') document.dispatchEvent(new CustomEvent('trainer:study-progress'));
+  return entry;
 }
 
 export function getStudyProgress() { return Object.values(read()); }

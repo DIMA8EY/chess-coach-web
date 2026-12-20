@@ -44,6 +44,7 @@
       <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-engine" data-section="play">Играть</button>
       <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-free" data-section="analysis">Анализ</button>
       <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-games" data-section="games">Мои партии</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-members" data-section="members">Участники</button>
     </nav>
 
     <section class="play-layout" aria-label="Шахматный тренажёр">
@@ -219,6 +220,25 @@
           <p class="panel-copy" id="lichess-status" role="status">Ник и фильтры сохраняются только в этом браузере.</p>
           <div class="lichess-games" id="lichess-games"></div>
           <button class="primary-button" id="games-import-button" type="button">Импортировать PGN / FEN</button>
+        </section>
+
+        <section class="mode-panel" id="mode-members" data-section-panel="members" role="tabpanel" hidden>
+          <div class="panel-heading"><div><span class="eyebrow">Сообщество</span><h1>Участники</h1></div></div>
+          <p class="panel-copy">Список учеников, которые открыли свой профиль. Виден только выбранный ник и учебная статистика.</p>
+          <p id="members-status" class="panel-copy" role="status"></p>
+          <form id="members-login" class="members-form">
+            <label>Ник для списка<input id="members-name" maxlength="24" autocomplete="nickname" placeholder="Например, Конь"></label>
+            <label>Почта<input id="members-email" type="email" autocomplete="email" required></label>
+            <label>Пароль<input id="members-password" type="password" minlength="8" autocomplete="current-password" required></label>
+            <div class="members-actions"><button class="primary-button" type="submit" value="login">Войти</button><button class="quiet-button" type="submit" value="register">Регистрация</button></div>
+          </form>
+          <form id="members-profile" class="members-form" hidden>
+            <label>Ник для списка<input id="profile-name" maxlength="24" required></label>
+            <label class="members-check"><input id="profile-visible" type="checkbox"> Показывать меня участникам</label>
+            <div class="members-actions"><button class="primary-button" type="submit">Сохранить профиль</button><button class="quiet-button" id="members-logout" type="button">Выйти</button></div>
+          </form>
+          <div class="section-title"><h2>Ученики</h2><button class="link-button" id="members-refresh" type="button">Обновить</button></div>
+          <div id="members-list" class="study-queue"></div>
         </section>
 
         <hr>

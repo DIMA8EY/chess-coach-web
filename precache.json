@@ -1,6 +1,8 @@
 [
   "./",
   "./core.js",
+  "./community.js",
+  "./community-config.js",
   "./course-tree.js",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",

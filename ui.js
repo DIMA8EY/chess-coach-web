@@ -3,11 +3,13 @@ import { Markers, MARKER_TYPE } from './vendor/cm-chessboard/src/extensions/mark
 import { Arrows, ARROW_TYPE } from './vendor/cm-chessboard/src/extensions/arrows/Arrows.js';
 import { PromotionDialog, PROMOTION_DIALOG_RESULT_TYPE } from './vendor/cm-chessboard/src/extensions/promotion-dialog/PromotionDialog.js';
 import { getDueItems, getProgressSummary, getStudyProgress } from './study-progress.js';
+import { initCommunity } from './community.js';
 import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson, saveLichessGames, saveLichessSettings } from './lichess.js';
 
 (() => {
   'use strict';
 
+  initCommunity();
   const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   const boardPreferences = (() => { try { return JSON.parse(localStorage.getItem('chess-trainer-board-settings-v1') || '{}'); } catch { return {}; } })();
 
