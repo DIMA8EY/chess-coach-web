@@ -213,3 +213,4 @@ hr { margin: 1rem 0; border: 0; border-top: 1px solid var(--border); }
 .play-layout.members-only { display: block; }
 .members-only .board-column, .members-only .coach-panel > :not(#mode-members) { display: none !important; }
 .members-only .coach-panel { position: static; max-height: none; width: min(760px, 100%); margin-inline: auto; }
+.games-only .coach-card, .games-only .learning-log { display: none !important; }

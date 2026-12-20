@@ -291,6 +291,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   function showSection(section) {
     state.section = section;
     $('.play-layout').classList.toggle('members-only', section === 'members');
+    $('.play-layout').classList.toggle('games-only', section === 'games');
     $$('.mode-tab').forEach((button) => {
       const active = button.dataset.section === section;
       button.classList.toggle('is-active', active);
