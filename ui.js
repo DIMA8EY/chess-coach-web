@@ -80,6 +80,10 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     updateTurn();
     updateNavigation();
     addMove(result.san || `${from}–${to}`);
+    if (result.tactic) {
+      $('#tactic-message').textContent = 'Верно! ' + result.explanation;
+      return;
+    }
     if (result.combination) {
       applyCombination(result.combination, result.step);
       if (result.step?.key) showMoveArrow(result.step.uci);
@@ -112,7 +116,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
       if (result?.deviation) {
         $('#course-deviation').hidden = false;
         showCoach('Вы сошли с изучаемой линии', 'Ход легален, но не входит в вариант. Можно вернуться, посмотреть объяснение или продолжить с движком.');
-      } else showCoach('Так ходить нельзя', result?.message || 'Проверь правила движения фигуры и безопасность короля.');
+      } else if (state.tactic) $('#tactic-message').textContent = result?.message || 'Попробуй ещё раз.';
+      else showCoach('Так ходить нельзя', result?.message || 'Проверь правила движения фигуры и безопасность короля.');
       clearInputMarkers();
       return false;
     }
@@ -290,6 +295,10 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
 
   function showSection(section) {
     state.section = section;
+    if (section !== 'training') {
+      state.tactic = null;
+      $('#tactic-reader').hidden = true;
+    }
     $('.play-layout').classList.toggle('members-only', section === 'members');
     $('.play-layout').classList.toggle('games-only', section === 'games');
     $('.play-layout').classList.toggle('training-only', section === 'training');
@@ -305,6 +314,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
 
   function showTrainingPane(pane) {
     state.trainingPane = pane;
+    state.tactic = null;
+    $('#tactic-reader').hidden = true;
     showSection('training');
     $('.play-layout').classList.toggle('course-reader-open', false);
     $('.play-layout').classList.remove('course-practice-open');
@@ -444,6 +455,10 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   }));
   $$('.training-tab').forEach((button) => button.addEventListener('click', () => {
     const pane = button.dataset.trainingPane;
+    if (state.tactic) {
+      const position = window.TrainerCore?.setMode?.('free');
+      resetBoard(position?.fen || START_FEN);
+    }
     showTrainingPane(pane);
     if (pane === 'mistakes') setCoreMode('lessons');
   }));
@@ -464,9 +479,15 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   $('#reset-button').addEventListener('click', () => {
     const result = window.TrainerCore?.reset?.();
     resetBoard(result?.fen || START_FEN);
+    if (state.tactic) $('#tactic-message').textContent = 'Позиция восстановлена. Попробуй решить ещё раз.';
   });
   $('#undo-button').addEventListener('click', () => {
     const result = window.TrainerCore?.undo?.();
+    if (state.tactic) {
+      resetBoard(result?.fen);
+      $('#tactic-message').textContent = 'Позиция восстановлена.';
+      return;
+    }
     if (result?.review) { applyReviewPosition(result); return; }
     if (result?.combination) { applyCombination(result); return; }
     const current = { fen: state.fen, lastMove: state.lastMove, san: $('#move-list li:last-child')?.textContent || '' };
@@ -539,6 +560,35 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     updateTurn(); syncBoard(payload.fen, true); updateNavigation();
   }
   const combinationLessons = window.ChessTrainerLessons?.combinationLessons || [];
+  async function launchTactic(index = 0) {
+    const payload = window.TrainerCore?.startTactic?.(index, $('#tactic-theme').value);
+    if (!payload) return;
+    state.tactic = payload;
+    state.orientation = payload.side;
+    await chessboard.setOrientation(payload.side === 'black' ? COLOR.black : COLOR.white, true);
+    resetBoard(payload.fen);
+    $('#tactic-reader').hidden = false;
+    $('#tactic-count').textContent = `Задача ${payload.index + 1} из ${payload.total} · ${payload.theme}`;
+    $('#tactic-title').textContent = payload.title;
+    $('#tactic-message').textContent = `Ход ${payload.side === 'white' ? 'белых' : 'чёрных'}. Найди сильный ход прямо сейчас.`;
+  }
+  $('#tactic-start').addEventListener('click', () => launchTactic());
+  $('#tactic-repeat').addEventListener('click', () => launchTactic(state.tactic?.index || 0));
+  $('#tactic-next').addEventListener('click', () => launchTactic((state.tactic?.index || 0) + 1));
+  $('#tactic-hint').addEventListener('click', () => {
+    const hint = window.TrainerCore?.tacticHint?.();
+    if (!hint || !state.tactic) return;
+    showMoveArrow(hint.solution, ARROW_TYPE.info);
+    $('#tactic-message').textContent = `Подсказка: ${hint.san}. ${hint.explanation}`;
+  });
+  $('#tactic-theme').addEventListener('change', () => {
+    if (state.tactic) {
+      const position = window.TrainerCore?.setMode?.('free');
+      resetBoard(position?.fen || START_FEN);
+    }
+    state.tactic = null;
+    $('#tactic-reader').hidden = true;
+  });
   const combinationSelect = $('#combination-lesson');
   combinationLessons.forEach((lesson) => {
     const option = document.createElement('option');

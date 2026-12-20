@@ -2,6 +2,7 @@ import { Chess } from './vendor/chessjs/dist/esm/chess.js';
 import { createReviewTimeline, parseChessImport } from './pgn-import.js';
 import { validateCourses } from './course-tree.js';
 import { recordStudyOutcome } from './study-progress.js';
+import { tacticPositions } from './tactics.js';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const LESSONS = window.ChessTrainerLessons || {};
@@ -120,6 +121,10 @@ let combinationLesson = null;
 let combinationPly = 0;
 let combinationMode = 'watch';
 let combinationMistakes = 0;
+const tactics = tacticPositions();
+let tacticIndex = 0;
+let tacticSolved = false;
+let activeTactics = tactics;
 
 const gamePositions = LESSONS.gameLessons?.[0]?.positions || [];
 
@@ -465,6 +470,21 @@ function loadLesson(index) {
 }
 
 const TrainerCore = {
+  startTactic(index = 0, theme = 'all') {
+    activeTactics = theme === 'all' ? tactics : tactics.filter(task => task.theme === theme);
+    if (!activeTactics.length) return null;
+    tacticIndex = ((index % activeTactics.length) + activeTactics.length) % activeTactics.length;
+    tacticSolved = false;
+    clearReview(); mode = 'tactic'; game = new Chess(activeTactics[tacticIndex].fen);
+    dispatchPosition(null, { reset: true });
+    const task = activeTactics[tacticIndex];
+    return { fen: game.fen(), title: task.title, theme: task.theme, index: tacticIndex, total: activeTactics.length, side: game.turn() === 'w' ? 'white' : 'black' };
+  },
+  tacticHint() {
+    if (mode !== 'tactic') return null;
+    const task = activeTactics[tacticIndex];
+    return { solution: task.solution, san: task.san, explanation: task.explanation };
+  },
   startCombination(lessonId, lessonMode = 'watch') {
     const lessons = LESSONS.combinationLessons || [];
     combinationLesson = lessons.find((lesson) => lesson.id === lessonId) || lessons[0] || null;
@@ -519,6 +539,18 @@ const TrainerCore = {
   },
 
   tryMove(from, to, promotion = 'q') {
+    if (mode === 'tactic') {
+      const task = activeTactics[tacticIndex];
+      if (tacticSolved) return { ok: false, message: 'Повтори задачу или перейди к следующей.' };
+      const candidate = new Chess(game.fen());
+      let move;
+      try { move = candidate.move({ from, to, promotion }); } catch { return { ok: false, message: 'Этот ход нарушает правила.' }; }
+      if (!move || (from + to + (move.promotion || '') !== task.solution && !(task.theme === 'Мат в 1' && candidate.isCheckmate()))) {
+        return { ok: false, message: 'Попробуй ещё раз. Проверь шахи, взятия и угрозы.' };
+      }
+      game = candidate; tacticSolved = true;
+      return { ok: true, san: move.san, fen: game.fen(), uci: from + to + (move.promotion || ''), tactic: true, explanation: task.explanation };
+    }
     if (mode === 'combination' && combinationLesson) {
       const expected = combinationLesson.moves[combinationPly];
       const uci = `${from}${to}`;
@@ -725,6 +757,10 @@ const TrainerCore = {
   loadLesson,
 
   reset() {
+    if (mode === 'tactic') {
+      tacticSolved = false; game = new Chess(activeTactics[tacticIndex].fen);
+      dispatchPosition(null, { reset: true }); return { fen: game.fen() };
+    }
     if (mode === 'review' && reviewSession) return setReviewIndex(reviewSession.moves.length);
     if (mode === 'combination' && combinationLesson) return this.combinationRestart();
     if (mode === 'lessons') return loadLesson(lessonIndex);
@@ -736,6 +772,7 @@ const TrainerCore = {
   },
 
   undo() {
+    if (mode === 'tactic') return this.reset();
     if (mode === 'review' && reviewSession) return setReviewIndex(reviewSession.index - 1);
     if (mode === 'combination' && combinationLesson) return this.combinationBack();
     const move = game.undo();

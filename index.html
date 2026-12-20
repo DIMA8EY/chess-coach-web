@@ -193,7 +193,22 @@
             </div>
           </div>
           <div id="combination-workspace" hidden>
-            <div class="combination-heading"><span class="eyebrow">Ловушки и маты</span><strong>Принятый гамбит: удар в центре</strong></div>
+            <div class="combination-heading"><span class="eyebrow">Тактика</span><strong>Ловушки и маты</strong></div>
+            <label class="stacked-control">Тема
+              <select id="tactic-theme"><option value="all">Все задачи</option><option value="Мат в 1">Мат в один ход</option><option value="Ловушка">Ловушки</option><option value="Вилка">Вилка</option><option value="Связка">Связка</option><option value="Открытый шах">Открытый шах</option></select>
+            </label>
+            <button class="primary-button" id="tactic-start" type="button">Решить задачу</button>
+            <section id="tactic-reader" class="lesson-reader" hidden>
+              <p class="eyebrow" id="tactic-count"></p><h2 id="tactic-title"></h2>
+              <p id="tactic-message" role="status"></p>
+              <div class="members-actions">
+                <button class="quiet-button" id="tactic-hint" type="button">Подсказка</button>
+                <button class="quiet-button" id="tactic-repeat" type="button">Повторить</button>
+                <button class="primary-button" id="tactic-next" type="button">Следующая задача →</button>
+              </div>
+            </section>
+            <hr>
+            <div class="combination-heading"><span class="eyebrow">Учебные линии</span><strong>Посмотреть ловушку целиком</strong></div>
             <label class="stacked-control">Урок
               <select id="combination-lesson"></select>
             </label>

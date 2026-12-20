@@ -13,6 +13,7 @@
   "./manifest.webmanifest",
   "./pgn-import.js",
   "./study-progress.js",
+  "./tactics.js",
   "./styles.css",
   "./ui.js",
   "./vendor/chessjs/dist/esm/chess.js",
