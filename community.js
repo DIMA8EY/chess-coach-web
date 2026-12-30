@@ -5,6 +5,12 @@ const SESSION_KEY = 'chess-coach-community-session-v1';
 const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(COMMUNITY_URL.replace(/\/$/, '')) && Boolean(COMMUNITY_KEY);
 const $ = selector => document.querySelector(selector);
 let session, refreshPromise, syncTimer, profile;
+// A training score based on published study statistics, independent of chess playing ratings.
+export function trainingRating({ attempts = 0, accuracy = 0 } = {}) {
+  const count = Math.max(0, Number(attempts) || 0);
+  const percent = Math.max(0, Math.min(100, Number(accuracy) || 0));
+  return Math.round(1000 + 400 * (1 - Math.exp(-count / 50)) * (2 * percent / 100 - 1));
+}
 function saveSession(value) {
   session = value;
   if (value) localStorage.setItem(SESSION_KEY, JSON.stringify(value));
@@ -59,12 +65,13 @@ async function refreshList() {
   const list = $('#members-list'); list.replaceChildren();
   if (!session) { list.textContent = 'Присоединись по нику, чтобы увидеть участников.'; return; }
   try {
-    const rows = await request('/rest/v1/chess_profiles?select=display_name,positions,attempts,accuracy&visible=eq.true&order=attempts.desc', { token: await token() });
+    const rows = await request('/rest/v1/chess_profiles?select=display_name,positions,attempts,accuracy&visible=eq.true', { token: await token() });
     if (!rows.length) { list.textContent = 'Пока нет участников.'; return; }
-    for (const row of rows) {
+    rows.sort((a, b) => trainingRating(b) - trainingRating(a) || b.attempts - a.attempts || a.display_name.localeCompare(b.display_name, 'ru'));
+    for (const [index, row] of rows.entries()) {
       const card = document.createElement('div'); card.className = 'study-queue__item';
       const body = document.createElement('div'); const name = document.createElement('strong'); const stats = document.createElement('span');
-      name.textContent = row.display_name;
+      name.textContent = `#${index + 1} · ${row.display_name} · ${trainingRating(row)}`;
       stats.textContent = `Позиций: ${row.positions} · попыток: ${row.attempts} · точность: ${row.accuracy}%`;
       body.append(name, stats); card.append(body); list.append(card);
     }

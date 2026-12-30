@@ -1,5 +1,5 @@
 const PREFIX = 'chess-coach-web-' + new URL(self.registration.scope).pathname + '-';
-const CACHE = PREFIX + 'v9';
+const CACHE = PREFIX + 'v10';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

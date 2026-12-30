@@ -30,6 +30,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
+  // Keep the imported-game analysis alongside the game library.
+  $('#game-review-container').append($('#review-workspace'));
   const board = $('#board');
   const coachTitle = $('#coach-title');
   const coachMessage = $('#coach-message');
@@ -686,9 +688,9 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
           $('#review-game-title').textContent = `${result.review.white} — ${result.review.black} · ${result.review.total} полуходов`;
           $('#review-side').value = 'auto';
           $('#lesson-count').textContent = `${result.review.index} / ${result.review.total}`;
-          showTrainingPane('mistakes');
+          showSection('games');
           updateNavigation();
-          showCoach('Партия загружена', 'Можно листать позиции стрелками, нажимать ходы в списке и смотреть найденные ошибки.');
+          $('#lichess-status').textContent = 'Партия открыта. Выбери каждый ход или только ошибки для разбора.';
         } else {
           result.moves?.forEach(addMove);
           $('#prepared-lessons').hidden = false;
@@ -711,7 +713,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
       title.textContent = `${game.white} — ${game.black} · ${game.result}`;
       detail.textContent = `${game.date} · ${game.speed} · вы играли ${game.color === 'white' ? 'белыми' : 'чёрными'}`;
       info.append(title, detail);
-      const open = document.createElement('button'); open.className = 'quiet-button'; open.type = 'button'; open.textContent = 'Открыть разбор';
+      const open = document.createElement('button'); open.className = 'quiet-button'; open.type = 'button'; open.textContent = 'Разобрать партию';
       open.disabled = !game.pgn;
       open.addEventListener('click', () => { $('#import-text').value = game.pgn; $('#apply-import').click(); });
       row.append(info, open); list.appendChild(row);

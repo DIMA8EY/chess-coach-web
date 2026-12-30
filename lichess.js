@@ -1,4 +1,7 @@
 export const LICHESS_SETTINGS_KEY = 'chess-trainer-lichess-settings-v2';
+export function speedLabel(speed) {
+  return ({ bullet: 'Пуля', blitz: 'Блиц', rapid: 'Рапид', classical: 'Классическая', ultrabullet: 'Ультрапуля', correspondence: 'Переписка' })[speed] || speed || '—';
+}
 const DB_NAME = 'chess-trainer-lichess';
 const STORE = 'games';
 
@@ -44,5 +47,5 @@ export function gameForUser(game, username) {
   const black = game.players?.black?.user?.name || game.players?.black?.name || 'Чёрные';
   const userIsWhite = white.toLowerCase() === String(username).toLowerCase();
   const result = game.winner ? (game.winner === 'white' ? '1–0' : '0–1') : '½–½';
-  return { id: game.id, white, black, result, color: userIsWhite ? 'white' : 'black', speed: game.speed || game.perf || '—', date: game.createdAt ? new Date(game.createdAt).toLocaleDateString('ru-RU') : '—', pgn: game.pgn || '' };
+  return { id: game.id, white, black, result, color: userIsWhite ? 'white' : 'black', speed: speedLabel(game.speed || game.perf), date: game.createdAt ? new Date(game.createdAt).toLocaleDateString('ru-RU') : '—', pgn: game.pgn || '' };
 }

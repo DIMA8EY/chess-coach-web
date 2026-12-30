@@ -239,13 +239,14 @@
           <p class="panel-copy">Загрузи PGN/FEN вручную или публичные завершённые партии с Lichess. Анализ выполняется локально.</p>
           <div class="lichess-form">
             <label>Ник Lichess<input id="lichess-username" type="text" maxlength="30" autocomplete="username" placeholder="например, dima8ey"></label>
-            <label>Контроль<select id="lichess-perf"><option value="any">Все</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="classical">Classical</option></select></label>
+            <label>Режим<select id="lichess-perf"><option value="any">Все</option><option value="bullet">Пуля</option><option value="blitz">Блиц</option><option value="rapid">Рапид</option><option value="classical">Классическая</option></select></label>
             <label>Цвет<select id="lichess-color"><option value="any">Любой</option><option value="white">Белыми</option><option value="black">Чёрными</option></select></label>
           </div>
           <button class="primary-button" id="lichess-sync" type="button">Синхронизировать всю историю</button>
           <p class="panel-copy" id="lichess-status" role="status">Ник и фильтры сохраняются только в этом браузере.</p>
           <div class="lichess-games" id="lichess-games"></div>
           <button class="primary-button" id="games-import-button" type="button">Импортировать PGN / FEN</button>
+          <div id="game-review-container"></div>
         </section>
 
         <section class="mode-panel" id="mode-members" data-section-panel="members" role="tabpanel" hidden>
@@ -262,7 +263,8 @@
             <label class="members-check"><input id="profile-visible" type="checkbox"> Показывать меня участникам</label>
             <div class="members-actions"><button class="primary-button" type="submit">Сохранить профиль</button><button class="quiet-button" id="members-logout" type="button">Выйти</button></div>
           </form>
-          <div class="section-title"><h2>Ученики</h2><button class="link-button" id="members-refresh" type="button">Обновить</button></div>
+          <div class="section-title"><h2>Рейтинг учеников</h2><button class="link-button" id="members-refresh" type="button">Обновить</button></div>
+          <p class="panel-copy">Учебный рейтинг рассчитывается по решённым позициям и точности. Это рейтинг тренировок на сайте.</p>
           <div id="members-list" class="study-queue"></div>
         </section>
 
