@@ -27,6 +27,13 @@
         <span>Шахматная школа</span>
       </div>
     </div>
+    <nav class="mode-tabs" aria-label="Основной раздел" role="tablist">
+      <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="mode-today" data-section="training"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c4-1.5 7-1 9 1 2-2 5-2.5 9-1v13c-4-1.5-7-1-9 1-2-2-5-2.5-9-1zM12 7v12"/></svg><span>Тренировка</span></button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-engine" data-section="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 3 3 5-3-1 5 4 4-5 2-2 5H5l2-6 4-4-3-2zM5 20h10"/></svg><span>Играть</span></button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-free" data-section="analysis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3M2 21h20"/></svg><span>Анализ</span></button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-games" data-section="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg><span>Мои партии</span></button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-members" data-section="members"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2m6.5-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7-7a4 4 0 0 1 0 7m2 3a5 5 0 0 1 3 5v2"/></svg><span>Участники</span></button>
+    </nav>
     <div class="engine-status" id="engine-status" role="status">
       <span class="status-dot" aria-hidden="true"></span>
       <span>Подготовка движка…</span>
@@ -39,14 +46,6 @@
   </header>
 
   <main class="workspace">
-    <nav class="mode-tabs" aria-label="Основной раздел" role="tablist">
-      <button class="mode-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="mode-today" data-section="training">Тренировка</button>
-      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-engine" data-section="play">Играть</button>
-      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-free" data-section="analysis">Анализ</button>
-      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-games" data-section="games">Мои партии</button>
-      <button class="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-members" data-section="members">Участники</button>
-    </nav>
-
     <section class="play-layout" aria-label="Шахматный тренажёр">
       <div class="board-column">
         <div class="player-strip player-strip--top">

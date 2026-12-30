@@ -89,6 +89,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   }
 
   async function finishAcceptedMove(result, from, to, visualCommitted) {
+    $('.play-layout').classList.remove('training-home-view');
     clearMoveArrow();
     await syncBoard(result.fen, !visualCommitted);
     updateTurn();
@@ -317,6 +318,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
 
   function showSection(section) {
     state.section = section;
+    $('.play-layout').classList.toggle('training-home-view', section === 'training' && state.trainingPane === 'today');
     if (section !== 'training') {
       closeTactic();
     }
@@ -339,6 +341,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     state.tactic = null;
     $('#tactic-reader').hidden = true;
     showSection('training');
+    $('.play-layout').classList.toggle('training-home-view', pane === 'today');
     $('.play-layout').classList.toggle('course-reader-open', false);
     $('.play-layout').classList.remove('course-practice-open');
     $$('.training-tab').forEach((button) => {
@@ -887,6 +890,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     syncBoard(frame.fen).then(() => showMoveArrow(frame.from + frame.to, ARROW_TYPE.info, 'Ход в уроке'));
     updateNavigation();
   });
+  showTrainingPane('today');
   syncBoard();
   updateNavigation();
 })();
