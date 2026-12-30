@@ -45,7 +45,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     },
     extensions: [
       { class: Markers, props: { autoMarkers: null } },
-      { class: Arrows },
+      { class: Arrows, props: { headSize: 5, offsetFrom: 0.3, offsetTo: 0.12 } },
       { class: PromotionDialog, props: { language: 'en' } }
     ]
   });
@@ -64,18 +64,30 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   }
 
   async function syncBoard(fen = state.fen, animated = false) {
+    clearMoveArrow();
     state.fen = fen;
     await chessboard.setPosition(fen, animated);
     drawPositionMarkers();
     board.setAttribute('aria-label', `Шахматная доска. ${state.orientation === 'white' ? 'Белые' : 'Чёрные'} снизу`);
   }
 
-  function showMoveArrow(uci, type = ARROW_TYPE.success) {
+  function clearMoveArrow() {
     chessboard.removeArrows();
-    if (uci && uci.length >= 4) chessboard.addArrow(type, uci.slice(0, 2), uci.slice(2, 4));
+    $('#arrow-guide').hidden = true;
+  }
+
+  function showMoveArrow(uci, type = ARROW_TYPE.success, purpose = 'Показанный ход') {
+    clearMoveArrow();
+    if (!uci || !/^[a-h][1-8][a-h][1-8]/.test(uci)) return;
+    const from = uci.slice(0, 2), to = uci.slice(2, 4);
+    chessboard.addArrow(type, from, to);
+    const guide = $('#arrow-guide');
+    guide.textContent = `${purpose} · ${from} → ${to}`;
+    guide.hidden = false;
   }
 
   async function finishAcceptedMove(result, from, to, visualCommitted) {
+    clearMoveArrow();
     await syncBoard(result.fen, !visualCommitted);
     updateTurn();
     updateNavigation();
@@ -192,7 +204,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
       $('#best-line').textContent = analysis.line;
     }
     if (typeof analysis.score === 'number') setEvaluation(analysis.score);
-    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.info);
+    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.info, 'Лучший ход');
     if (analysis.source !== 'review') appendFeedback(analysis);
   }
 
@@ -285,7 +297,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     state.fen = fen; state.history = []; state.future = []; state.review = null; state.reviewPractice = false; state.lastMove = null; state.coachAnalysis = null;
     $('#move-list').innerHTML = '<li class="empty-moves">Партия ещё не началась</li>';
     $('#analysis-details').hidden = true; $('#show-line').hidden = true; $('#best-line').hidden = true; $('#course-deviation').hidden = true;
-    chessboard.removeArrows(); clearInputMarkers(); clearFeedback(); setEvaluation(0); showCoach('Сделай ход', 'Можно перетащить фигуру или сначала нажать на неё, затем на поле назначения.'); updateTurn(); syncBoard(fen); updateNavigation();
+    clearMoveArrow(); clearInputMarkers(); clearFeedback(); setEvaluation(0); showCoach('Сделай ход', 'Можно перетащить фигуру или сначала нажать на неё, затем на поле назначения.'); updateTurn(); syncBoard(fen); updateNavigation();
   }
 
   function updateTurn() {
@@ -430,7 +442,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     $('#lesson-step-explanation').textContent = frame.explanation;
     $('#lesson-step-back').disabled = state.lessonFrame === 0;
     $('#lesson-step-next').disabled = state.lessonFrame === state.lessonFrames.length - 1;
-    if (frame.from) showMoveArrow(frame.from + frame.to, ARROW_TYPE.info);
+    if (frame.from) showMoveArrow(frame.from + frame.to, ARROW_TYPE.info, 'Ход в уроке');
   }
   $('#lesson-step-back').addEventListener('click', () => {
     if (state.lessonFrame > 0) { state.lessonFrame--; renderLessonFrame(); }
@@ -561,8 +573,8 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     const text = finished ? `${payload.lesson.result} ${payload.lesson.correctDefense}` : (step?.note || payload.lesson.idea);
     $('#combination-status').textContent = `${payload.index} / ${payload.total}. ${text}`;
     showCoach(finished ? 'Развязка' : (step?.key ? 'Ключевой ход' : payload.lesson.title), text);
-    if (step?.key) showMoveArrow(step.uci); else chessboard.removeArrows();
     updateTurn(); syncBoard(payload.fen, true); updateNavigation();
+    if (step?.key) showMoveArrow(step.uci, ARROW_TYPE.success, 'Ключевой ход');
   }
   const combinationLessons = window.ChessTrainerLessons?.combinationLessons || [];
   async function launchTactic(index = 0) {
@@ -584,7 +596,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   $('#tactic-hint').addEventListener('click', () => {
     const hint = window.TrainerCore?.tacticHint?.();
     if (!hint || !state.tactic) return;
-    showMoveArrow(hint.solution, ARROW_TYPE.info);
+    showMoveArrow(hint.solution, ARROW_TYPE.info, 'Подсказка');
     $('#tactic-message').textContent = `Подсказка: ${hint.san}. ${hint.explanation}`;
   });
   $('#tactic-theme').addEventListener('change', () => {
@@ -622,13 +634,13 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     const analysis = state.coachAnalysis;
     if (!analysis?.line) { showCoach('Пока нечего показывать', 'Сначала открой разобранный ход или сделай ход в учебной линии.'); return; }
     $('#best-line').hidden = false;
-    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.info);
+    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.info, 'Лучший ход');
     showCoach('Вариант на доске', 'Смотри продолжение по шагам: лучший ход подсвечен стрелкой.');
   });
   $('#coach-best').addEventListener('click', () => {
     const analysis = state.coachAnalysis;
     if (!analysis?.best || analysis.best === '—') { showCoach('Лучший ход ещё не найден', 'Запусти разбор позиции или дождись завершения анализа.'); return; }
-    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.success);
+    if (analysis.bestUci && analysis.bestUci !== '(none)') showMoveArrow(analysis.bestUci, ARROW_TYPE.success, 'Лучший ход');
     showCoach(`Лучше: ${analysis.best}`, analysis.explanation || 'Этот ход решает главную задачу позиции и развивает план.');
   });
   $('#coach-repeat').addEventListener('click', () => {
@@ -638,7 +650,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
       state.reviewPractice = true;
       state.history = []; state.future = []; state.fen = practice.fen; state.lastMove = null;
       $('#move-list').innerHTML = '<li class="empty-moves">Повтори лучший ход на доске</li>';
-      chessboard.removeArrows(); syncBoard(practice.fen, true); updateTurn(); updateNavigation();
+      clearMoveArrow(); syncBoard(practice.fen, true); updateTurn(); updateNavigation();
       showCoach('Твоя очередь', 'Вернись к позиции до ошибки и найди лучший ход самостоятельно. Подсказка доступна кнопкой «Лучший ход».');
       return;
     }
@@ -866,7 +878,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     const frame = event.detail;
     state.lastMove = [frame.from, frame.to];
     if (frame.san) addMove(frame.san);
-    syncBoard(frame.fen).then(() => showMoveArrow(frame.from + frame.to, ARROW_TYPE.info));
+    syncBoard(frame.fen).then(() => showMoveArrow(frame.from + frame.to, ARROW_TYPE.info, 'Ход в уроке'));
     updateNavigation();
   });
   syncBoard();

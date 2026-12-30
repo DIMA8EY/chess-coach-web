@@ -222,3 +222,20 @@ hr { margin: 1rem 0; border: 0; border-top: 1px solid var(--border); }
 .members-only .board-column, .members-only .coach-panel > :not(#mode-members) { display: none !important; }
 .members-only .coach-panel { position: static; max-height: none; width: min(760px, 100%); margin-inline: auto; }
 .games-only .coach-card, .games-only .learning-log { display: none !important; }
+
+.cm-chessboard .arrow-info .arrow-head { fill: #f0ad42; }
+.cm-chessboard .arrow-info .arrow-line { stroke: #f0ad42; opacity: .78; }
+.cm-chessboard .arrow-success .arrow-head { fill: #59b981; }
+.cm-chessboard .arrow-success .arrow-line { stroke: #59b981; opacity: .78; }
+.arrow-guide {
+  margin: .55rem 0;
+  padding: .5rem .75rem;
+  width: fit-content;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.arrow-guide[hidden] { display: none; }
