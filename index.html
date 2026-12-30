@@ -24,7 +24,7 @@
       <span class="brand-mark" aria-hidden="true">♞</span>
       <div>
         <strong>Моя шахматная</strong>
-        <span>локальный тренажёр</span>
+        <span>Шахматная школа</span>
       </div>
     </div>
     <div class="engine-status" id="engine-status" role="status">
@@ -90,7 +90,15 @@
         </nav>
 
         <section class="mode-panel" id="mode-today" data-section-panel="training" data-training-panel="today" role="tabpanel">
-          <div class="panel-heading"><div><span class="eyebrow">Тренировка</span><h1>Сегодня</h1></div></div>
+          <div class="panel-heading"><div><span class="eyebrow">Шахматная школа</span><h1>Тренировка</h1></div></div>
+          <p class="panel-copy">Выбери занятие и начни с удобной темы.</p>
+          <div class="training-home">
+            <button type="button" class="home-option" data-home-pane="tactics"><span class="home-icon" aria-hidden="true">♞</span><span><strong>Тактика</strong><small>Маты, вилки и ловушки</small></span><b aria-hidden="true">→</b></button>
+            <button type="button" class="home-option" data-home-pane="library"><span class="home-icon" aria-hidden="true">♙</span><span><strong>Дебюты</strong><small>Планы и развитие фигур</small></span><b aria-hidden="true">→</b></button>
+            <button type="button" class="home-option" data-home-pane="courses"><span class="home-icon" aria-hidden="true">▤</span><span><strong>Учебные курсы</strong><small>Пошаговое изучение вариантов</small></span><b aria-hidden="true">→</b></button>
+            <button type="button" class="home-option" data-home-pane="mistakes"><span class="home-icon" aria-hidden="true">↺</span><span><strong>Мои ошибки</strong><small>Повторение и разбор позиций</small></span><b aria-hidden="true">→</b></button>
+          </div>
+          <div class="home-review-heading">Повторение</div>
           <p class="panel-copy" id="today-summary">Загружаю очередь повторений…</p>
           <div class="study-queue" id="today-queue" aria-live="polite"></div>
         </section>

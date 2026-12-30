@@ -481,6 +481,10 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     showTrainingPane(pane);
     if (pane === 'mistakes') setCoreMode('lessons');
   }));
+  $$('[data-home-pane]').forEach(button => button.addEventListener('click', () => {
+    showTrainingPane(button.dataset.homePane);
+    if (button.dataset.homePane === 'mistakes') setCoreMode('lessons');
+  }));
   $$('#opening-side-tabs [data-opening-side]').forEach((button) => button.addEventListener('click', () => {
     state.openingSide = button.dataset.openingSide;
     $$('#opening-side-tabs [data-opening-side]').forEach((tab) => {

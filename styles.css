@@ -239,3 +239,76 @@ hr { margin: 1rem 0; border: 0; border-top: 1px solid var(--border); }
   font-variant-numeric: tabular-nums;
 }
 .arrow-guide[hidden] { display: none; }
+
+/* School interface */
+:root {
+  --bg: #191a18;
+  --surface: #22231f;
+  --surface-2: #2a2b26;
+  --surface-3: #33342d;
+  --text: #f3f1e9;
+  --muted: #b0afa4;
+  --border: #393b32;
+  --accent: #d3a44c;
+  --accent-strong: #efc66c;
+  --shadow: 0 8px 24px rgb(0 0 0 / .15);
+}
+body { background: var(--bg); font-size: 15px; }
+.app-header, .workspace { width: min(1320px, calc(100% - 3rem)); }
+.app-header { padding: .85rem 0; gap: 1.2rem; }
+.brand-mark { width: 40px; border-radius: 12px; }
+.brand strong { font-size: 18px; letter-spacing: -.025em; }
+.brand div > span { font-size: 11px; }
+.engine-status { margin-left: auto; font-size: 12px; }
+.board-settings { position: relative; }
+.board-settings[open] { z-index: 3; }
+.board-settings[open] label { display: grid; margin-top: .5rem; }
+.board-settings summary { list-style-position: inside; }
+.mode-tabs { gap: .35rem; padding: .25rem 0 .65rem; margin-bottom: .85rem; border-bottom: 1px solid var(--border); }
+.mode-tab { min-height: 40px; padding: .55rem 1rem; border-radius: .65rem; font-weight: 600; }
+.mode-tab.is-active { background: var(--accent); }
+.play-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 390px); gap: clamp(1rem, 2.5vw, 2.25rem); }
+.board-column { max-width: min(100%, calc(100vh - 185px)); width: 100%; justify-self: center; }
+.board-shell { border-radius: .65rem; box-shadow: var(--shadow); grid-template-columns: 22px minmax(0, 1fr); }
+.player-strip { padding: .45rem .1rem; }
+.piece-avatar { width: 30px; border: 0; border-radius: 9px; font-size: 21px; }
+.clock { background: var(--surface-2); font-size: 13px; }
+.board-actions { align-items: center; gap: .4rem; }
+.icon-button, .quiet-button, .text-button { background: var(--surface-2); color: var(--text); border-radius: .6rem; }
+.icon-button { width: 38px; min-height: 38px; font-size: 20px; }
+.text-button, .quiet-button { font-weight: 550; }
+.primary-button { border-radius: .65rem; font-weight: 700; }
+.coach-panel { top: .7rem; max-height: calc(100vh - 9rem); padding: 1.1rem; background: var(--surface); border-radius: 1rem; box-shadow: none; }
+.training-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: .2rem; margin: 0 -.15rem 1.1rem; padding: 0 .15rem .65rem; scrollbar-width: thin; }
+.training-tab { flex: 0 0 auto; min-height: 34px; padding: .35rem .55rem; background: transparent; border: 0; border-radius: .45rem; font-size: 12px; font-weight: 600; }
+.training-tab.is-active { background: rgb(211 164 76 / .15); color: var(--accent-strong); }
+.eyebrow { font-size: 10px; letter-spacing: .085em; color: var(--accent-strong); }
+h1 { font-size: clamp(23px, 2.2vw, 30px); letter-spacing: -.045em; }
+h2 { letter-spacing: -.02em; }
+.panel-copy { margin-top: .45rem; line-height: 1.5; }
+.training-home { display: grid; gap: .45rem; margin: 1.15rem 0; }
+.home-option { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: .75rem; width: 100%; padding: .65rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface-2); text-align: left; cursor: pointer; }
+.home-option:hover { border-color: var(--accent); background: var(--surface-3); }
+.home-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: .65rem; background: rgb(211 164 76 / .13); color: var(--accent-strong); font-size: 23px; }
+.home-option strong, .home-option small { display: block; }
+.home-option strong { font-size: 15px; }
+.home-option small { margin-top: .1rem; color: var(--muted); font-size: 12px; }
+.home-option b { color: var(--muted); font-weight: 400; }
+.home-review-heading { margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid var(--border); font-weight: 700; }
+.opening-card, .study-queue__item, .lichess-game, .review-errors button { border-radius: .7rem; }
+.opening-card { background: transparent; }
+.opening-library, .study-queue, .lichess-games { gap: .55rem; }
+.lesson-reader { border-color: var(--border); border-left: 3px solid var(--accent); }
+.games-only .coach-panel { max-height: calc(100vh - 9rem); }
+@media (max-width: 900px) {
+  .play-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 330px); gap: 1rem; }
+  .board-column { max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .app-header, .workspace { width: calc(100% - 1.25rem); }
+  .play-layout { grid-template-columns: minmax(0, 1fr); }
+  .board-column { max-width: 680px; }
+  .coach-panel, .games-only .coach-panel { position: static; max-height: none; width: 100%; }
+  .engine-status { margin-left: auto; }
+  .mode-tab { padding: .5rem .7rem; }
+}
