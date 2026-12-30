@@ -293,11 +293,18 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     $('#turn-badge').textContent = `Ход ${turn}`;
   }
 
+  function closeTactic() {
+    if (!state.tactic) return;
+    state.tactic = null;
+    $('#tactic-reader').hidden = true;
+    const position = window.TrainerCore?.endTactic?.();
+    if (position) resetBoard(position.fen);
+  }
+
   function showSection(section) {
     state.section = section;
     if (section !== 'training') {
-      state.tactic = null;
-      $('#tactic-reader').hidden = true;
+      closeTactic();
     }
     $('.play-layout').classList.toggle('members-only', section === 'members');
     $('.play-layout').classList.toggle('games-only', section === 'games');
@@ -313,6 +320,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   }
 
   function showTrainingPane(pane) {
+    closeTactic();
     state.trainingPane = pane;
     state.tactic = null;
     $('#tactic-reader').hidden = true;
@@ -455,10 +463,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
   }));
   $$('.training-tab').forEach((button) => button.addEventListener('click', () => {
     const pane = button.dataset.trainingPane;
-    if (state.tactic) {
-      const position = window.TrainerCore?.setMode?.('free');
-      resetBoard(position?.fen || START_FEN);
-    }
+    closeTactic();
     showTrainingPane(pane);
     if (pane === 'mistakes') setCoreMode('lessons');
   }));
@@ -566,6 +571,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     state.tactic = payload;
     state.orientation = payload.side;
     await chessboard.setOrientation(payload.side === 'black' ? COLOR.black : COLOR.white, true);
+    if (state.tactic !== payload) return;
     resetBoard(payload.fen);
     $('#tactic-reader').hidden = false;
     $('#tactic-count').textContent = `Задача ${payload.index + 1} из ${payload.total} · ${payload.theme}`;
@@ -582,12 +588,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     $('#tactic-message').textContent = `Подсказка: ${hint.san}. ${hint.explanation}`;
   });
   $('#tactic-theme').addEventListener('change', () => {
-    if (state.tactic) {
-      const position = window.TrainerCore?.setMode?.('free');
-      resetBoard(position?.fen || START_FEN);
-    }
-    state.tactic = null;
-    $('#tactic-reader').hidden = true;
+    closeTactic();
   });
   const combinationSelect = $('#combination-lesson');
   combinationLessons.forEach((lesson) => {
@@ -596,6 +597,7 @@ import { gameForUser, listLichessGames, loadLichessSettings, parseLichessNdjson,
     combinationSelect.appendChild(option);
   });
   function startCombination(mode) {
+    closeTactic();
     const payload = window.TrainerCore?.startCombination?.(combinationSelect.value || 'kg-central-break', mode);
     if (!payload) return;
     resetBoard(payload.fen);

@@ -485,6 +485,10 @@ const TrainerCore = {
     const task = activeTactics[tacticIndex];
     return { solution: task.solution, san: task.san, explanation: task.explanation };
   },
+  endTactic() {
+    if (mode !== 'tactic') return null;
+    return this.setMode('free');
+  },
   startCombination(lessonId, lessonMode = 'watch') {
     const lessons = LESSONS.combinationLessons || [];
     combinationLesson = lessons.find((lesson) => lesson.id === lessonId) || lessons[0] || null;
@@ -545,11 +549,17 @@ const TrainerCore = {
       const candidate = new Chess(game.fen());
       let move;
       try { move = candidate.move({ from, to, promotion }); } catch { return { ok: false, message: 'Этот ход нарушает правила.' }; }
-      if (!move || (from + to + (move.promotion || '') !== task.solution && !(task.theme === 'Мат в 1' && candidate.isCheckmate()))) {
+      const king = candidate.findPiece({ type: 'k', color: candidate.turn() })[0];
+      const rookSquare = task.fen.split(' ')[1] === 'w' ? 'e1' : 'e8';
+      const discoveredCheck = task.theme === 'Открытый шах' && king &&
+        candidate.attackers(king, task.fen.split(' ')[1]).includes(rookSquare);
+      if (!move || (from + to + (move.promotion || '') !== task.solution && !(task.theme === 'Мат в 1' && candidate.isCheckmate()) && !discoveredCheck)) {
         return { ok: false, message: 'Попробуй ещё раз. Проверь шахи, взятия и угрозы.' };
       }
       game = candidate; tacticSolved = true;
-      return { ok: true, san: move.san, fen: game.fen(), uci: from + to + (move.promotion || ''), tactic: true, explanation: task.explanation };
+      const explanation = from + to + (move.promotion || '') === task.solution ? task.explanation :
+        task.theme === 'Мат в 1' ? 'Король под шахом и не имеет легального ответа.' : 'Слон освободил линию ладьи, и она объявила шах.';
+      return { ok: true, san: move.san, fen: game.fen(), uci: from + to + (move.promotion || ''), tactic: true, explanation };
     }
     if (mode === 'combination' && combinationLesson) {
       const expected = combinationLesson.moves[combinationPly];
